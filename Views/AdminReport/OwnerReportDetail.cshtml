@@ -1,0 +1,97 @@
+﻿@model GlobalCalendar.MVC.DTO.OwnerWiseDetail
+
+@{
+    ViewData["Title"] = "OwnerReportDetail";
+    int srno = 0;
+}
+
+<div class="container">
+    
+    <div class="btn-group" id="btn-group" role="group">
+        @*         <button type="button" onclick="goToBackPage()" class="btn btn-primary"><i class="fa fa-arrow-left"></i> Go Back </button>
+        *@        <button id="goBackButtonForTaskOwner" class="btn btn-primary">Go Back</button>
+    </div>
+    <table class="table">
+        <caption>Task Summary</caption>
+        <thead style="background-color:gray;">
+            <tr>
+                <th>Owner Name</th>
+                <th>Total Task</th>
+                <th>Approved Task</th>
+                <th>Total tasks pending not due</th>
+                <th>Total tasks pending overdue</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@Model.Owner.EmployeeName</td>
+                <td>@Model.Owner.TotalTask</td>
+                <td>@Model.Owner.IsApprove</td>
+                <td>@Model.Owner.TotalTaskPendingNotDue</td>
+                <td>@Model.Owner.TotalTaskPendingOverDue</td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="table-responsive">
+        <table class="table" id="example">
+            <caption>Task Details</caption>
+            <thead style="background-color:gray;">
+                <tr>
+                    <th>Task No</th>
+                    <th>Company Code/Company Name</th>
+                    <th>Task Name</th>
+                    <th>Task Description</th>
+                    <th>Task Status(In progress/Not started/Completed/Approved/Task Returned)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.lstownerwiselst)
+                {
+                    <tr>
+
+                        <td class="text-center">@item.TaskNumber</td>
+                        <td class="text-center">@item.Company</td>
+                        <td>@item.TaskName</td>
+                        <td>@item.TaskDescription</td>
+                        <td class="text-center">@item.TaskStatus</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+
+<!-- DataTables JavaScript -->
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#example').DataTable({
+            autoFill: true,
+            paging: true,
+            search: true,
+            //pageLength: 5
+        });
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+        $('#goBackButtonForTaskOwner').click(function () {
+            $.ajax({
+                url: '@Url.Action("GetPreviousPageDataForTaskOwner", "AdminReport")',
+                type: 'GET',
+                success: function (data) {
+
+                    console.log(data.message);
+
+                    window.history.back();
+                },
+                error: function (xhr, status, error) {
+                    console.error('AJAX Error: ' + status + ' ' + error);
+                }
+            });
+        });
+    });
+</script>

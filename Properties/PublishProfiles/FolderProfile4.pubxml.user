@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121.
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>E:\gcc-publish-data</_PublishTargetUrl>
+    <History>True|2024-05-30T06:54:09.1719540Z;True|2024-05-28T16:57:05.8849876+05:30;True|2024-05-27T21:40:17.2628925+05:30;True|2024-05-27T16:54:05.2480695+05:30;True|2024-05-13T18:32:27.6206885+05:30;True|2024-05-13T18:27:41.4391551+05:30;True|2024-05-13T12:13:13.4147756+05:30;True|2024-05-13T12:06:25.7678639+05:30;True|2024-05-13T09:14:52.7587246+05:30;True|2024-05-10T21:19:27.4988714+05:30;True|2024-05-10T20:41:15.2420988+05:30;True|2024-05-10T20:20:27.7904970+05:30;True|2024-05-10T20:02:52.2454889+05:30;True|2024-05-10T19:51:07.1145704+05:30;True|2024-05-10T17:34:30.2627349+05:30;True|2024-05-10T17:23:54.9835944+05:30;True|2024-05-10T13:31:26.9366969+05:30;True|2024-05-09T19:25:29.6354404+05:30;True|2024-05-09T19:18:48.7900774+05:30;False|2024-05-09T19:18:06.8793791+05:30;True|2024-05-09T18:06:24.0162613+05:30;True|2024-05-09T17:45:02.6403537+05:30;True|2024-05-08T17:38:31.7236096+05:30;True|2024-05-08T17:30:14.0150818+05:30;True|2024-05-08T17:25:14.3315626+05:30;True|2024-05-08T17:17:34.9169298+05:30;True|2024-05-08T16:54:29.9080494+05:30;True|2024-05-08T16:43:35.9528583+05:30;True|2024-05-08T16:34:36.3929779+05:30;True|2024-05-08T16:06:08.0976504+05:30;False|2024-05-08T16:05:25.4367521+05:30;True|2024-05-07T14:36:37.9354057+05:30;True|2024-05-07T14:22:24.7977182+05:30;True|2024-05-07T13:34:03.9779436+05:30;True|2024-05-07T13:27:15.8356360+05:30;True|2024-05-07T13:18:01.7074534+05:30;True|2024-05-07T13:09:06.2702745+05:30;True|2024-05-07T13:02:03.1761694+05:30;True|2024-05-07T12:44:13.0559979+05:30;True|2024-05-07T12:42:58.1199848+05:30;True|2024-05-07T12:12:30.1944196+05:30;True|2024-04-30T17:36:00.4276454+05:30;True|2024-04-30T17:30:27.0209313+05:30;True|2024-04-30T17:02:49.7325191+05:30;True|2024-04-30T16:29:35.9887963+05:30;True|2024-04-30T16:24:23.9529073+05:30;True|2024-04-30T16:21:35.1375995+05:30;True|2024-04-30T15:48:40.2536932+05:30;True|2024-04-30T13:42:01.5466161+05:30;True|2024-04-30T13:36:30.1803058+05:30;True|2024-04-30T13:06:16.3218912+05:30;True|2024-04-30T12:30:08.6292283+05:30;True|2024-04-30T12:20:45.1943937+05:30;True|2024-04-30T12:08:30.8804443+05:30;True|2024-04-30T12:05:01.3082212+05:30;True|2024-04-30T11:53:16.9248649+05:30;True|2024-04-30T11:19:47.4558820+05:30;True|2024-04-30T10:15:06.0592921+05:30;True|2024-04-30T09:56:54.3132188+05:30;True|2024-04-29T12:05:05.6989405+05:30;True|2024-04-29T11:53:35.0238023+05:30;True|2024-04-29T11:33:15.4144159+05:30;True|2024-04-29T11:27:37.9077943+05:30;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+  <ItemGroup>
+    <File Include="Controllers/AdminController.cs">
+      <publishTime>07/05/2024 12:10:46</publishTime>
+    </File>
+    <File Include="Controllers/AdminReportController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/HomeController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/LoginController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/MessagesController.cs">
+      <publishTime>07/05/2024 13:32:17</publishTime>
+    </File>
+    <File Include="Controllers/PageController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/RoomsController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/UploadController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="wwwroot/css/Sidebar.css">
+      <publishTime>10/05/2024 13:27:10</publishTime>
+    </File>
+    <File Include="wwwroot/js/chat.js">
+      <publishTime>05/10/2024 15:38:37</publishTime>
+    </File>
+  </ItemGroup>
+</Project>

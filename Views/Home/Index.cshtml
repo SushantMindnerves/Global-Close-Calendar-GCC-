@@ -1,0 +1,372 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@* <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> *@
+
+@* updated version *@
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<div class="container">
+    <section>
+        <h1 style="font-weight:bold;color:#03477;text-align:center;" id="title">DASHBOARD</h1>
+    </section>
+</div>
+<div class="container-fluid">
+    <div class="row">
+
+        <div class="col-md-12 col-12 text-right">
+            <button class="btn btn-sm" style="background-color:#c2e9fb;" type="button" id="dropdownMenuDate2">
+                <i class="mdi mdi-calendar"></i>  @(DateTime.Now.ToString("dd-MMM-yyyy"))
+            </button>
+        </div>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-md-6 col-12">
+            <div><h3 style="margin-left: 125px;">Owner Wise Chart</h3></div>
+            <div style="display: inline-block;cursor:pointer">
+                <canvas id="taskChart" width="500" height="450"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6 col-12">
+            <div><h3 style="margin-left: 125px;">Approver Wise Chart</h3></div>
+            <div style="display: inline-block;cursor:pointer">
+                <canvas id="taskChart1" width="500" height="450"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+    var companies = @Html.Raw(Json.Serialize(ViewBag.Chart));
+    console.log(companies);
+    var ctx2 = document.getElementById('taskChart').getContext('2d');
+    var myChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: companies.map(function (company) {
+                return company.companyName
+            }),
+            datasets: [
+
+                {
+                    label: 'Pending Task',
+                    data: companies.map(function (company) { return company.totalTaskPendingNotDue }),
+                    backgroundColor: 'orange',
+                    borderColor: 'rgba(255, 206, 86, 1)',
+                    borderWidth: 1
+                }, {
+                    label: 'Completed Task',
+                    data: companies.map(function (company) {
+                        return company.isApprove
+                    }),
+                    backgroundColor: 'green',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }, {
+                    label: 'Overdue Task',
+                    data: companies.map(function (company) {
+                        return company.totalTaskPendingOverDue
+                    }),
+                    backgroundColor: 'red',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+        },
+        options: {
+            scales: {
+                x: {
+                    stacked: true // Grouped bar chart
+                },
+                y: {
+                    beginAtZero: true,
+                    stacked: true
+                }
+            },
+   
+        onClick: (event, elements, chart) => {
+            // if (elements[0]) {
+            //     const i = elements[0].index;
+            //     alert(chart.data.labels[i] + ': ' + chart.data.datasets[0].data[i]);
+            // }
+            handleCanvasClick(event, chart);
+        }
+    },
+        plugins: [{
+            id: 'datalabels',
+            afterDraw: function (chart) {
+                var ctx = chart.ctx;
+                var canvas = chart.canvas;
+                var chartHeight = canvas.clientHeight;
+                // var chartHeight = chart.chartArea.bottom - chart.chartArea.top;
+                chart.data.datasets.forEach(function (dataset, i) {
+                    var meta = chart.getDatasetMeta(i);
+                    meta.data.forEach(function (element, index) {
+
+                        var data = dataset.data[index];
+                        // console.log(data);
+                        // if (data > 0) {
+                        //     ctx.fillStyle = 'white';
+                        //     ctx.textAlign = 'center';
+                        //     ctx.textBaseline = 'bottom';
+                        //     ctx.fillText(data, element.x, element.y + (data * chartHeight *0.0285));
+                        // }
+
+                        // Calculate the cumulative height for the stacked bars
+                        var totalHeight = 0;
+
+                        // Calculate the cumulative height for Pending
+                        if (i === 0) { // Pending
+                            totalHeight = (chart.data.datasets[0].data[index] || 0);
+                        }
+                        // Calculate the cumulative height for Completed (Pending + Completed)
+                        else if (i === 1) { // Completed
+                            totalHeight = (chart.data.datasets[0].data[index] || 0) + (chart.data.datasets[1].data[index] || 0);
+                        }
+                        // Calculate the cumulative height for Overdue (Pending + Completed + Overdue)
+                        else if (i === 2) { // Overdue
+                            totalHeight = (chart.data.datasets[0].data[index] || 0) + (chart.data.datasets[1].data[index] || 0) + (chart.data.datasets[2].data[index] || 0);
+                        }
+
+                        // Access the Y-axis dynamically
+                        var yScale = chart.scales.y;
+
+                        // Get the y position for the label based on the stack
+                        var yPos = yScale.getPixelForValue(totalHeight);
+                        var chartBottom = yScale.bottom;  // Get the bottom of the chart
+                        var barHeight = chartBottom - yPos;  // Height of the current bar
+
+                        // Add dynamic yOffset for small, medium, and large bars
+                        var yOffset;
+                        if (barHeight > 30) {
+                            // For large bars, position the label above the bar
+                            yOffset = +10;
+                        } else if (barHeight > 10 && barHeight <= 30) {
+                            // For medium bars, adjust slightly above the bar
+                            yOffset = +20;
+                        } else if (barHeight > 0) {
+                            // For small bars, place the label just above or inside the bar
+                            yOffset = Math.min(15, chartBottom - yPos - 5);
+                        }
+                        yPos += yOffset;
+                        // Draw the label above the current bar in the stack if the data is greater than zero
+                        if (data > 0) {
+                            ctx.fillStyle = 'white';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';  // Center the label
+                            ctx.fillText(data, element.x, yPos);  // Adjust position dynamically
+                        }
+                    });
+                });
+            }
+        }]
+    });
+
+
+    // Function to handle canvas clicks
+    function handleCanvasClick(event, myChart) {
+        console.log('firstPoint1', event)
+        if (myChart) {
+            const points = myChart.getElementsAtEventForMode(event, 'nearest', { intersect: true }, true);
+            console.log('firstPoint', points)
+            if (points.length) {
+                const firstPoint = points[0]; // Get the first element clicked
+                console.log('firstPoint', firstPoint)
+                const datasetIndex = firstPoint.datasetIndex; // Index of the dataset clicked
+                console.log('datasetIndex', datasetIndex)
+                const dataIndex = firstPoint.index; // Index of the data point clicked
+                console.log('dataIndex', dataIndex)
+
+                const companyName = myChart.data.labels[dataIndex]; // Get the company name
+                const taskType = myChart.data.datasets[datasetIndex].label; // Get the task type (Pending, Completed, Overdue)
+                const taskCount = myChart.data.datasets[datasetIndex].data[dataIndex]; // Get the task count
+
+                // Output information to the console or do something with it
+                console.log(`Clicked on: ${taskType} for ${companyName}, Task Count: ${taskCount}`);
+                // window.location.href = '@Url.Action("CompanyWiseDetailsReport", "AdminReport")';
+                var taskTypeFirstWord = taskType.split(' ')[0];
+                var reportUrl = '@Url.Action("CompanyWiseDetailsReport", "AdminReport")'
+                    + "?company=" + encodeURIComponent(companyName)
+                    + "&taskType=" + encodeURIComponent(taskTypeFirstWord)
+                    + "&ReportType=" + encodeURIComponent('1')
+
+                // Redirect to the report page with parameters
+                window.location.href = reportUrl;
+
+                // You can trigger any specific logic based on the click event here
+                //alert(`Clicked on: ${taskType} for ${companyName}, Task Count: ${taskCount}`);
+            }
+        } else {
+            console.error("Chart not initialized yet.");
+        }
+
+
+    }
+
+</script>
+
+<script>
+
+    var companies = @Html.Raw(Json.Serialize(ViewBag.Chart2));
+    console.log(companies);
+    var ctx = document.getElementById('taskChart1').getContext('2d');
+    var myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: companies.map(function (company) {
+                return company.companyName
+            }),
+            datasets: [
+                {
+                    label: 'Pending Task',
+                    data: companies.map(function (company) { return  company.totalTaskPendingNotDue }),
+                    backgroundColor: 'orange',
+                    borderColor: 'rgba(255, 206, 86, 1)',
+                    borderWidth: 1
+                },
+                {
+                label: 'Completed Task',
+                data: companies.map(function (company) {
+                    return company.isApprove
+                }),
+                backgroundColor: 'green',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            },
+            {
+                label: 'Overdue Task',
+                data: companies.map(function (company) {
+                    return company.totalTaskPendingOverDue
+                }),
+                backgroundColor: 'red',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }
+            ]
+        },
+        options: {
+            scales: {
+                x: {
+                    stacked: true // Grouped bar chart
+                },
+                y: {
+                    beginAtZero: true,
+                         stacked: true
+                }
+            },
+                 onClick: (event, elements, chart) => {
+                // if (elements[0]) {
+                //     const i = elements[0].index;
+                //     alert(chart.data.labels[i] + ': ' + chart.data.datasets[0].data[i]);
+                // }
+                handleCanvasClickforApprovar(event, chart);
+            }
+        },
+        plugins: [{
+            id: 'datalabels',
+            afterDraw: function (chart) {
+                var ctx = chart.ctx;
+                var chartHeight = chart.chartArea.bottom - chart.chartArea.top;
+                chart.data.datasets.forEach(function (dataset, i) {
+                    var meta = chart.getDatasetMeta(i);
+                    meta.data.forEach(function (element, index) {
+
+                        var data = dataset.data[index];
+                        // Calculate the cumulative height for the stacked bars
+                        var totalHeight = 0;
+
+                        // Calculate the cumulative height for Pending
+                        if (i === 0) { // Pending
+                            totalHeight = (chart.data.datasets[0].data[index] || 0);
+                        }
+                        // Calculate the cumulative height for Completed (Pending + Completed)
+                        else if (i === 1) { // Completed
+                            totalHeight = (chart.data.datasets[0].data[index] || 0) + (chart.data.datasets[1].data[index] || 0);
+                        }
+                        // Calculate the cumulative height for Overdue (Pending + Completed + Overdue)
+                        else if (i === 2) { // Overdue
+                            totalHeight = (chart.data.datasets[0].data[index] || 0) + (chart.data.datasets[1].data[index] || 0) + (chart.data.datasets[2].data[index] || 0);
+                        }
+
+                        // Access the Y-axis dynamically
+                        var yScale = chart.scales.y;
+
+                        // Get the y position for the label based on the stack
+                        var yPos = yScale.getPixelForValue(totalHeight);
+                        var chartBottom = yScale.bottom;  // Get the bottom of the chart
+                        var barHeight = chartBottom - yPos;  // Height of the current bar
+
+                        // Add dynamic yOffset for small, medium, and large bars
+                        var yOffset;
+                        if (barHeight > 30) {
+                            // For large bars, position the label above the bar
+                            yOffset = +10;
+                        } else if (barHeight > 10 && barHeight <= 30) {
+                            // For medium bars, adjust slightly above the bar
+                            yOffset = +20;
+                        } else if (barHeight > 0) {
+                            // For small bars, place the label just above or inside the bar
+                            yOffset = Math.min(15, chartBottom - yPos - 5);
+                        }
+                        yPos += yOffset;
+                        // Draw the label above the current bar in the stack if the data is greater than zero
+                        if (data > 0) {
+                            ctx.fillStyle = 'white';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';  // Center the label
+                            ctx.fillText(data, element.x, yPos);  // Adjust position dynamically
+                        }
+                        //                    if (data > 0) {
+                        //     ctx.fillStyle = 'white';
+                        //     ctx.textAlign = 'center';
+                        //     ctx.textBaseline = 'bottom';
+                        //     ctx.fillText(data, element.x, element.y + (data * chartHeight * 0.01));
+                        // }
+                    });
+                });
+            }
+        }]
+    });
+
+    function handleCanvasClickforApprovar(event, myChart) {
+        console.log('firstPoint', event)
+        if (myChart) {
+            const points = myChart.getElementsAtEventForMode(event, 'nearest', { intersect: true }, true);
+            console.log('firstPoint', points)
+            if (points.length) {
+                const firstPoint = points[0]; // Get the first element clicked
+                console.log('firstPoint', firstPoint)
+                const datasetIndex = firstPoint.datasetIndex; // Index of the dataset clicked
+                console.log('datasetIndex', datasetIndex)
+                const dataIndex = firstPoint.index; // Index of the data point clicked
+                console.log('dataIndex', dataIndex)
+
+                const companyName = myChart.data.labels[dataIndex]; // Get the company name
+                const taskType = myChart.data.datasets[datasetIndex].label; // Get the task type (Pending, Completed, Overdue)
+                const taskCount = myChart.data.datasets[datasetIndex].data[dataIndex]; // Get the task count
+
+                // Output information to the console or do something with it
+                console.log(`Clicked on: ${taskType} for ${companyName}, Task Count: ${taskCount}`);
+                // window.location.href = '@Url.Action("CompanyWiseDetailsReport", "AdminReport")';
+                var taskTypeFirstWord = taskType.split(' ')[0];
+                var reportUrl = '@Url.Action("CompanyWiseDetailsReport", "AdminReport")'
+                    + "?company=" + encodeURIComponent(companyName)
+                    + "&taskType=" + encodeURIComponent(taskTypeFirstWord)
+                    + "&ReportType=" + encodeURIComponent('2')
+
+                // Redirect to the report page with parameters
+                window.location.href = reportUrl;
+
+                // You can trigger any specific logic based on the click event here
+                //alert(`Clicked on: ${taskType} for ${companyName}, Task Count: ${taskCount}`);
+            }
+        } else {
+            console.error("Chart not initialized yet.");
+        }
+
+
+    }
+
+</script>
+

@@ -1,0 +1,290 @@
+﻿@model IEnumerable<GlobalCalendar.MVC.DTO.OverdueTaskModel>
+
+@{
+    int srno = 0;
+    ViewData["Title"] = "Overdue Task";
+
+}
+<style>
+    .custom-file-upload-container {
+        background-color: #f9f9f9;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        text-align: center;
+       /*  margin-top: 50px; /* Adjust as needed */ 
+       margin-bottom: 44px;
+    }
+
+    .custom-file-upload-label {
+        background-color: #3498db;
+        color: #ffffff;
+        padding: 13px 22px 11px 22px;
+        border-radius: 8px;
+        cursor: pointer;
+        /*  display: inline-block; */
+        position: absolute;
+        left: 0px;
+        top: 81px;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+    }
+
+        .custom-file-upload-label:hover {
+            background-color: #2980b9;
+        }
+
+    #custom-multiplefileupload {
+        display: none;
+    }
+
+    .file-upload-info {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    /* New styles for enhanced design */
+    h3#title {
+        color: #3498db;
+        font-weight: bold;
+    }
+
+    .btn-upload {
+        background-color: #3498db;
+        color: #ffffff;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-bottom: 22px;
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-upload:hover {
+            background-color: #2980b9;
+        }
+</style>
+
+<section>
+    <div class="row justify-content-center">
+        <div class="col-6 ">
+            <div class="custom-file-upload-container">
+                <label for="custom-multiplefileupload" class="custom-file-upload-label">
+                    Select New/Updated Entity Master File
+                </label>
+                <input id="custom-multiplefileupload" type="file" name="UploadExcel" class="file" data-show-upload="false" data-show-caption="true" accept=".xls, .xlsx" onchange="displayFileName()">
+                <div class="mt-1"><span class="text-danger" id="result"></span></div>
+                <div id="selected-file" class="file-upload-info"></div>
+                <div style="display: flex;align-items: center;justify-content: end;gap:10px">
+                    <div >
+                        <button class="btn btn-upload" onclick="UploadOverdueClosedTaskExcel()">Upload File</button>
+
+                    </div>
+
+                    <div class="btn-group" role="group">
+                        <button type="button" onclick="downloadOverdueTaskFile()" class="btn" style="background-color:green;color:white;  margin-bottom: 20px;"><i class="fa fa-file-excel-o"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div><h3 style="text-align:center;" id="title">Overdue Task </h3></div>
+<div class="mt-3">
+</div>
+<div class="table-responsive">
+    <table class="table" id="example">
+
+        <thead>
+            <tr>
+                <th>
+                    SR. NO.
+                </th>
+                <th>Company Code/Company Name</th>
+                <th>
+                    Task Name
+                </th>
+                <th>
+                    Task Description
+                </th>
+                <th>Month</th>
+                <th>
+                    Due Date For Submission
+                </th>
+                <th>Submission Date</th>
+                <th>
+                    Action
+                    @* @Html.DisplayNameFor(model => model.IsAcceptTask)*@
+                </th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="text-center">
+                        @(srno += 1)
+                    </td>
+                    <td class="text-center">@item.Company</td>
+                    <td style="text-align:left !important;">
+                        @Html.DisplayFor(modelItem => item.TaskName)
+                    </td>
+                    <td style="text-align:left !important;">
+                        @Html.DisplayFor(modelItem => item.TaskDescription)
+                    </td>
+                    <td class="text-center">@item.MonthTask</td>
+                    <td class="text-center">
+                        @item.ClosingDate.ToShortDateString()
+                    </td>
+                    <td class="text-center">
+
+                        @item.SubmitTaskDate
+                    </td>
+                    <td class="text-center">
+
+                        @if (item.IsOverdue)
+                        {
+                            <a asp-action="SubmitOverdueClosedTask"
+                               asp-controller="Home"
+                               asp-route-id="@item.Id"
+                               class="btn"
+                               style="background-color: #F94949; cursor:pointer; color: white;padding: 5px 15px;font-size:12px;line-height: normal;">
+                                Overdue Task
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<!-- DataTables CSS -->
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+
+<!-- DataTables JavaScript -->
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        showLoader();
+
+        $('.menu_active').removeClass('current');
+        $('#adminCloseOverDue').addClass('current');
+
+
+        $('#example').DataTable({
+            autoFill: true,
+            paging: true,
+            search: true,
+            //pageLength: 5
+        });
+
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        // Display toastr success message
+        <text>
+                toastr.success("@TempData["SuccessMessage"]");
+        </text>
+    }
+            hideLoader();
+ });
+
+    function downloadOverdueTaskFile() {
+        showLoader();
+        $.ajax({
+            url: '@Url.Action("ExportOverdueTasksDetailsReportToExcel", "AdminReport")',
+            type: 'GET',
+            xhrFields: {
+                responseType: 'blob' // Ensures the response is treated as binary data
+            }
+        })
+            .done(function (response) {
+                // Create a Blob object from the response
+                var blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+                // Generate a URL for the Blob object
+                var url = window.URL.createObjectURL(blob);
+                hideLoader();
+                // Create a temporary anchor element
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = 'TaskStatus.xlsx'; // File name for the downloaded file
+
+                // Append the link to the document body and trigger the download
+                document.body.appendChild(link);
+                link.click();
+
+                // Clean up: Remove the link and revoke the Blob URL
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+               
+            })
+            .fail(function (xhr, status, error) {
+                // Log the error message for debugging
+                console.error("Failed to download the file:", xhr.responseText);
+            });
+    }
+
+    function displayFileName() {
+        var input = document.getElementById('custom-multiplefileupload');
+        var output = document.getElementById('selected-file');
+        output.innerText = 'File Name: ' + input.files[0].name;
+    }
+    function UploadOverdueClosedTaskExcel() {
+        var fileInput = document.getElementById('custom-multiplefileupload');
+        var file = fileInput.files[0];
+
+        if (file) {
+            if (isValidExcelFile(file.name)) {
+                var formData = new FormData();
+                formData.append('file', file);
+
+                var xhr = new XMLHttpRequest();
+
+                xhr.open('POST', '@Url.Action("UploadOverdueClosedTaskExcel", "AdminReport")', true);
+
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4) {
+                        if (xhr.status === 200) {
+                            // The upload was successful
+                            var response = JSON.parse(xhr.responseText);
+                            if (response.success) {
+                                // Display the success message using toastr
+                                toastr.success(response.message);
+
+                                // Optionally update the result area
+                                document.getElementById('result').innerHTML = '<span style="color: green;font-size: 20px;">' + response.message + '</span>';
+                            }
+
+
+                        } else {
+                            // There was an error
+                            document.getElementById('result').innerHTML = 'Error uploading file. Status code: ' + xhr.status;
+                        }
+                    }
+                };
+
+                xhr.send(formData);
+            } else {
+                // Invalid file type
+                document.getElementById('result').innerHTML = 'Please select a valid Excel file.';
+            }
+        } else {
+            // No file selected
+            document.getElementById('result').innerHTML = 'Please select a file.';
+        }
+    }
+
+    // Function to check if the file has a valid Excel extension
+    function isValidExcelFile(filename) {
+        var validExtensions = ['.xls', '.xlsx'];
+        var extension = filename.substring(filename.lastIndexOf('.')).toLowerCase();
+        return validExtensions.includes(extension);
+    }
+
+</script>
